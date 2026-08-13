@@ -22,15 +22,6 @@
     return;
 }
 
-- (id)validatePassURL:(id)url {
-    return @YES; //tomfoolery
-}
-
-- (id)manifestHashFromPassURL:(id)url {
-    return [NSData new]; // Return a dummy hash
-}
-
-
 %end
 
 %hook WDNetworkTaskManager
@@ -41,15 +32,19 @@
 
 %end
 
+// validatePassURL: and manifestHashFromPassURL: are implemented on PKLocalPass,
+// not WDCardFileManager. Hooking them on WDCardFileManager is a no-op since that
+// class never defines those selectors, so the real (unmodified) checks on
+// PKLocalPass still ran and silently rejected the pass. Hooking the correct
+// class is what actually disables signature/manifest-hash validation.
 %hook PKLocalPass
 
 - (id)validatePassURL:(id)url {
-    id error = %orig(url);
+    return nil;
+}
 
-    if (error) {
-        return nil;
-    }
-    return error;
+- (id)manifestHashFromPassURL:(id)url {
+    return [NSData new]; // Return a dummy hash
 }
 
 %end
