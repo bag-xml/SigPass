@@ -22,15 +22,6 @@
     return;
 }
 
-- (id)validatePassURL:(id)url {
-    return @YES; //tomfoolery
-}
-
-- (id)manifestHashFromPassURL:(id)url {
-    return [NSData new]; // Return a dummy hash
-}
-
-
 %end
 
 %hook WDNetworkTaskManager
@@ -44,12 +35,11 @@
 %hook PKLocalPass
 
 - (id)validatePassURL:(id)url {
-    id error = %orig(url);
+    return nil;
+}
 
-    if (error) {
-        return nil;
-    }
-    return error;
+- (id)manifestHashFromPassURL:(id)url {
+    return [NSData new]; // Return a dummy hash
 }
 
 %end
